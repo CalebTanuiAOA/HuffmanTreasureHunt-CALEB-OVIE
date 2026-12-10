@@ -145,9 +145,31 @@ string solveStep3()  {
     
     return answerstring;
     }
-string solveStep2()  { /* s2_table.txt           */ return ""; }
-string solveStep3()  { /* clue1_codebook.txt     */ return ""; }
-string solveStep4()  { /* s4_queue.txt           */ return ""; }
+    //Driver: Caleb
+string solveStep4()  {
+    string answerstring;
+      priority_queue<pair<int, char>,
+       vector<pair<int, char>>,
+        greater<>> minqueue;
+    vector<string> partsofstep4 = partsOf("s4_queue.txt");
+    istringstream ss(partsofstep4[0]);
+    string line;
+    while(getline(ss,line)){
+        if(line.empty()){ continue; }
+        istringstream linestream(line);
+        int a;
+        char b;
+        if(linestream >> a >> b)
+        { minqueue.push({a,b}); 
+        }else{
+             //Nothing
+        }}
+    while(minqueue.size()){
+    answerstring += minqueue.top().second;
+    minqueue.pop();
+    } 
+    return answerstring;
+     }
 string solveStep5()  { /* s5_freq.txt            */ return ""; }
 string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
 string solveStep7()  { /* s7_freq.txt            */ return ""; }
