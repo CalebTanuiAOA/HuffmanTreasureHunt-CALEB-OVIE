@@ -145,11 +145,224 @@ string solveStep3()  {
     
     return answerstring;
     }
-string solveStep2()  { /* s2_table.txt           */ return ""; }
-string solveStep3()  { /* clue1_codebook.txt     */ return ""; }
-string solveStep4()  { /* s4_queue.txt           */ return ""; }
-string solveStep5()  { /* s5_freq.txt            */ return ""; }
-string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
+    //Driver: Caleb
+string solveStep4()  {
+    string answerstring;
+      priority_queue<pair<int, char>,
+       vector<pair<int, char>>,
+        greater<>> minqueue;
+    vector<string> partsofstep4 = partsOf("s4_queue.txt");
+    istringstream ss(partsofstep4[0]);
+    string line;
+    while(getline(ss,line)){
+        if(line.empty()){ continue; }
+        istringstream linestream(line);
+        int a;
+        char b;
+        if(linestream >> a >> b)
+        { minqueue.push({a,b}); 
+        }else{
+             //Nothing
+        }}
+    while(minqueue.size()){
+    answerstring += minqueue.top().second;
+    minqueue.pop();
+    } 
+    return answerstring;
+     }
+
+     //Driver: Caleb
+string solveStep5() { 
+    string answerstring;
+    struct Node { 
+        char ch; 
+        string idstring = "";
+        int value; 
+        Node* left; 
+        Node* right; 
+        Node(char c, int val) : ch(c), value(val), left(nullptr), right(nullptr) {} 
+    };
+    struct CompareNode {
+        bool operator()(Node* a, Node* b) {
+            if(a->value == b->value){
+                return a->ch > b->ch;
+            }
+            return a->value > b->value; 
+        }
+    };
+
+    vector<string> partsofstep5 = partsOf("s5_freq.txt"); 
+    istringstream ss(partsofstep5[0]); 
+    string line; 
+    priority_queue<Node*, vector<Node*>, CompareNode> minqueue; 
+
+    while (getline(ss, line)) { 
+        if (line.empty()) { 
+            continue; 
+        } 
+        istringstream linestream(line); 
+        int asciivalchar; 
+        int frequency; 
+        
+        if (linestream >> asciivalchar >> frequency) { 
+            Node* newNode = new Node(static_cast<char>(asciivalchar), frequency);
+            minqueue.push(newNode); 
+        } 
+    } 
+        while (minqueue.size() > 1) {
+        Node* child1 = minqueue.top();
+        minqueue.pop();
+        Node* child2 = minqueue.top();
+        minqueue.pop();
+
+        Node* newNode = new Node('\0', (child1->value + child2->value));
+        newNode->left = child1;
+        newNode->right = child2;
+        minqueue.push(newNode);
+    }
+    Node* root = minqueue.top();
+        auto assignPrefix = [](auto& self, Node* current, string prefix) -> void {
+            if (current == nullptr) {
+                return;
+            }
+
+            current->idstring = prefix; 
+            self(self, current->left, prefix + "0");
+            self(self, current->right, prefix + "1");
+        };
+        assignPrefix(assignPrefix, root, "");
+    auto getleaves = [](auto& self, Node* thisroot) -> vector<Node*> {
+        vector<Node*> ans;
+        if (!thisroot) return ans;
+        if (!thisroot->left && !thisroot->right) {
+            ans.push_back(thisroot);
+        } else {
+            if (thisroot->left) {
+                auto leftLeaves = self(self, thisroot->left);
+                ans.insert(ans.end(), leftLeaves.begin(), leftLeaves.end());
+            }
+            if (thisroot->right) {
+                auto rightLeaves = self(self, thisroot->right);
+                ans.insert(ans.end(), rightLeaves.begin(), rightLeaves.end());
+            }
+        }
+        return ans;
+    };
+    vector<Node*> rootchildren = getleaves(getleaves,root);
+    sort(rootchildren.begin(),rootchildren.end(), [](Node* a, Node* b) {
+        return a->ch < b->ch;
+    });
+    for(int i = 0; i < rootchildren.size();i++){
+        answerstring += rootchildren[i]->idstring;
+    }
+    auto deleteTree = [](auto& self, Node* current) -> void {
+        if (!current) return;
+        self(self, current->left);
+        self(self, current->right);
+        delete current;
+    };
+    deleteTree(deleteTree, root);
+    return answerstring;
+}
+string solveStep6()  { 
+     string answerstring;
+    struct Node { 
+        char ch; 
+        string idstring = "";
+        int value; 
+        Node* left; 
+        Node* right; 
+        Node(char c, int val) : ch(c), value(val), left(nullptr), right(nullptr) {} 
+    };
+    struct CompareNode {
+        bool operator()(Node* a, Node* b) {
+            if(a->value == b->value){
+                return a->ch > b->ch;
+            }
+            return a->value > b->value; 
+        }
+    };
+
+    vector<string> partsofstep6 = partsOf("clue2/clue2_frequency_scroll.txt"); 
+    istringstream ss(partsofstep6[0]); 
+    string line; 
+    priority_queue<Node*, vector<Node*>, CompareNode> minqueue; 
+
+    while (getline(ss, line)) { 
+        if (line.empty()) { 
+            continue; 
+        } 
+        istringstream linestream(line); 
+        int asciivalchar; 
+        int frequency; 
+        
+        if (linestream >> asciivalchar >> frequency) { 
+            Node* newNode = new Node(static_cast<char>(asciivalchar), frequency);
+            minqueue.push(newNode); 
+        } 
+    } 
+        while (minqueue.size() > 1) {
+        Node* child1 = minqueue.top();
+        minqueue.pop();
+        Node* child2 = minqueue.top();
+        minqueue.pop();
+
+        Node* newNode = new Node('\0', (child1->value + child2->value));
+        newNode->left = child1;
+        newNode->right = child2;
+        minqueue.push(newNode);
+    }
+    Node* root = minqueue.top();
+        auto assignPrefix = [](auto& self, Node* current, string prefix) -> void {
+            if (current == nullptr) {
+                return;
+            }
+
+            current->idstring = prefix; 
+            self(self, current->left, prefix + "0");
+            self(self, current->right, prefix + "1");
+        };
+        assignPrefix(assignPrefix, root, "");
+    auto getleaves = [](auto& self, Node* thisroot) -> vector<Node*> {
+        vector<Node*> ans;
+        if (!thisroot) return ans;
+        if (!thisroot->left && !thisroot->right) {
+            ans.push_back(thisroot);
+        } else {
+            if (thisroot->left) {
+                auto leftLeaves = self(self, thisroot->left);
+                ans.insert(ans.end(), leftLeaves.begin(), leftLeaves.end());
+            }
+            if (thisroot->right) {
+                auto rightLeaves = self(self, thisroot->right);
+                ans.insert(ans.end(), rightLeaves.begin(), rightLeaves.end());
+            }
+        }
+        return ans;
+    };
+    vector<Node*> rootchildren = getleaves(getleaves,root);
+    sort(rootchildren.begin(),rootchildren.end(), [](Node* a, Node* b) {
+        return a->ch < b->ch;
+    });
+    unordered_map<string,char> codechar;
+    for(int i = 0; i < rootchildren.size();i++){
+        codechar[rootchildren[i]->idstring] = rootchildren[i]->ch;
+    }   
+     string workingstring;
+        for(int i = 0; i < partsofstep6[1].size();i++){
+            if(partsofstep6[1][i] == '0' || partsofstep6[1][i] == '1'){
+                workingstring += partsofstep6[1][i];
+           if(codechar[workingstring]){
+                answerstring+=codechar[workingstring];
+                workingstring.erase(0,workingstring.size());
+           }
+            }
+           
+        }
+    
+    return answerstring;
+
+ }
 string solveStep7()  { /* s7_freq.txt            */ return ""; }
 string solveStep8()  { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
 string solveStep9()  { /* s9_bits.txt            */ return ""; }
