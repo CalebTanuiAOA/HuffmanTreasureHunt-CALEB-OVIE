@@ -267,21 +267,23 @@ string solveStep5() {
 string solveStep6()  { 
      string answerstring;
     struct Node { 
-        char ch; 
+        int ch; 
         string idstring = "";
         int value; 
         Node* left; 
         Node* right; 
-        Node(char c, int val) : ch(c), value(val), left(nullptr), right(nullptr) {} 
+        int id;
+        Node(int c, int val,int id) : ch(c), value(val), id(id), left(nullptr), right(nullptr) {} 
     };
     struct CompareNode {
         bool operator()(Node* a, Node* b) {
             if(a->value == b->value){
-                return a->ch > b->ch;
+                return a->id > b->id;
             }
             return a->value > b->value; 
         }
     };
+    int nodecount = 0;
 
     vector<string> partsofstep6 = partsOf("clue2/clue2_frequency_scroll.txt"); 
     istringstream ss(partsofstep6[0]); 
@@ -297,7 +299,8 @@ string solveStep6()  {
         int frequency; 
         
         if (linestream >> asciivalchar >> frequency) { 
-            Node* newNode = new Node(static_cast<char>(asciivalchar), frequency);
+            Node* newNode = new Node(static_cast<char>(asciivalchar), frequency,nodecount +1);
+            nodecount++;
             minqueue.push(newNode); 
         } 
     } 
@@ -307,7 +310,8 @@ string solveStep6()  {
         Node* child2 = minqueue.top();
         minqueue.pop();
 
-        Node* newNode = new Node('\0', (child1->value + child2->value));
+        Node* newNode = new Node(256,(child1->value + child2->value),nodecount+1);
+        nodecount++;
         newNode->left = child1;
         newNode->right = child2;
         minqueue.push(newNode);
@@ -346,13 +350,13 @@ string solveStep6()  {
     });
     unordered_map<string,char> codechar;
     for(int i = 0; i < rootchildren.size();i++){
-        codechar[rootchildren[i]->idstring] = rootchildren[i]->ch;
+        codechar[rootchildren[i]->idstring] = static_cast<char>(rootchildren[i]->ch);
     }   
      string workingstring;
         for(int i = 0; i < partsofstep6[1].size();i++){
             if(partsofstep6[1][i] == '0' || partsofstep6[1][i] == '1'){
                 workingstring += partsofstep6[1][i];
-           if(codechar[workingstring]){
+           if(codechar.count(workingstring)){
                 answerstring+=codechar[workingstring];
                 workingstring.erase(0,workingstring.size());
            }
