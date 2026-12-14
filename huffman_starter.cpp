@@ -264,6 +264,7 @@ string solveStep5() {
     deleteTree(deleteTree, root);
     return answerstring;
 }
+//Driver: Caleb
 string solveStep6()  { 
      string answerstring;
     struct Node { 
@@ -367,6 +368,7 @@ string solveStep6()  {
     return answerstring;
 
  }
+ //Driver: Caleb
 string solveStep7()  { 
       string answerstring;
     struct Node { 
@@ -442,6 +444,7 @@ string solveStep7()  {
     answerstring = traversepre(traversepre,root);
     return answerstring;
  }
+ //Driver: Caleb
     string solveStep8()  { 
         struct Node { 
         int ch; 
