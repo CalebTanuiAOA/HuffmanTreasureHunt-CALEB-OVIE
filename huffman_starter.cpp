@@ -86,14 +86,14 @@ string solveStep2()  {
         unordered_map<string,char> charcodechar;
     stringstream ss(partsofstep2[0]);
     string line;
-    
+
     while (getline(ss, line)) {
-   
-        
+
+
         stringstream linestream(line);
         int asciiVal;
         string bitcode;
-        
+
         // Read the integer ASCII code and the bit string
         if (linestream >> asciiVal >> bitcode) {
             charcodechar[bitcode] = static_cast<char>(asciiVal);
@@ -107,7 +107,7 @@ string solveStep2()  {
                 workingstring.erase(0,workingstring.size());
            }
         }
-    
+
     return answerstring;
      }
 
@@ -118,14 +118,14 @@ string solveStep3()  {
     unordered_map<string,char> charcodechar;
     stringstream ss(partsofstep2[0]);
     string line;
-    
+
     while (getline(ss, line)) {
-   
-        
+
+
         stringstream linestream(line);
         int asciiVal;
         string bitcode;
-        
+
         // Read the integer ASCII code and the bit string
         if (linestream >> asciiVal >> bitcode) {
             charcodechar[bitcode] = static_cast<char>(asciiVal);
@@ -140,9 +140,9 @@ string solveStep3()  {
                 workingstring.erase(0,workingstring.size());
            }
             }
-           
+
         }
-    
+
     return answerstring;
     }
     //Driver: Caleb
@@ -367,8 +367,143 @@ string solveStep6()  {
     return answerstring;
 
  }
-string solveStep7()  { /* s7_freq.txt            */ return ""; }
-string solveStep8()  { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
+string solveStep7()  { 
+      string answerstring;
+    struct Node { 
+        int ch; 
+        string idstring = "";
+        int value; 
+        Node* left; 
+        Node* right; 
+        int id;
+        Node(int c, int val,int id) : ch(c), value(val), id(id), left(nullptr), right(nullptr) {} 
+    };
+    struct CompareNode {
+        bool operator()(Node* a, Node* b) {
+            if(a->value == b->value){
+                return a->id > b->id;
+            }
+            return a->value > b->value; 
+        }
+    };
+    int nodecount = 0;
+
+    vector<string> partsofstep7 = partsOf("s7_freq.txt"); 
+    istringstream ss(partsofstep7[0]); 
+    string line; 
+    priority_queue<Node*, vector<Node*>, CompareNode> minqueue; 
+
+    while (getline(ss, line)) { 
+        if (line.empty()) { 
+            continue; 
+        } 
+        istringstream linestream(line); 
+        int asciivalchar; 
+        int frequency; 
+        
+        if (linestream >> asciivalchar >> frequency) { 
+            Node* newNode = new Node(static_cast<char>(asciivalchar), frequency,nodecount +1);
+            nodecount++;
+            minqueue.push(newNode); 
+        } 
+    } 
+        while (minqueue.size() > 1) {
+        Node* child1 = minqueue.top();
+        minqueue.pop();
+        Node* child2 = minqueue.top();
+        minqueue.pop();
+
+        Node* newNode = new Node(256,(child1->value + child2->value),nodecount+1);
+        nodecount++;
+        newNode->left = child1;
+        newNode->right = child2;
+        minqueue.push(newNode);
+    }
+    Node* root = minqueue.top();
+        auto assignPrefix = [](auto& self, Node* current, string prefix) -> void {
+            if (current == nullptr) {
+                return;
+            }
+
+            current->idstring = prefix; 
+            self(self, current->left, prefix + "0");
+            self(self, current->right, prefix + "1");
+        };
+        assignPrefix(assignPrefix, root, "");
+     auto traversepre = [](auto& self, Node* current) -> string {
+        if (current == nullptr) return "";
+        
+        if (current->ch == 256) {
+            return "0" + self(self, current->left) + self(self, current->right);
+        } else {
+            return "1" + bitset<8>(current->ch).to_string();
+        }
+    };
+    answerstring = traversepre(traversepre,root);
+    return answerstring;
+ }
+    string solveStep8()  { 
+        struct Node { 
+        int ch; 
+        string idstring = "";
+        int value; 
+        Node* left; 
+        Node* right; 
+        int id;
+        Node(int c, int val, int id) : ch(c), value(val), id(id), left(nullptr), right(nullptr) {} 
+    };
+
+    //Made this function cz these \n things go so annoying.
+    auto cleanBits = [](const string& raw) -> string {
+        string cleaned;
+        for (char c : raw) {
+            if (c == '0' || c == '1') cleaned += c;
+        }
+        return cleaned;
+    };
+        auto developtree = [](auto& self, string& inputstring) -> Node* {
+            if (inputstring.empty()) return nullptr;
+
+            if (inputstring[0] == '0') {
+                Node* newNode = new Node(256, 0, 0);
+                inputstring.erase(0, 1);
+                newNode->left = self(self, inputstring);
+                newNode->right = self(self, inputstring);
+                return newNode;
+            } else {
+                inputstring.erase(0, 1);
+                string characterstring = inputstring.substr(0, 8);
+                inputstring.erase(0, 8);
+                int character = static_cast<int>(bitset<8>(characterstring).to_ulong());
+                Node* newNode = new Node(character, 0, 0);
+                return newNode;
+            }
+        };
+
+        vector<string> partsofstep8 = partsOf("clue3/clue3_tree_map.txt");
+        string treeBits = cleanBits(partsofstep8[0]);
+        Node* root = developtree(developtree, treeBits);
+
+        string msgBits = cleanBits(partsofstep8[2]);
+        int targetChars = stoi(partsofstep8[1]);
+        string decodedMessage = "";
+        
+        Node* curr = root;
+        for (char bit : msgBits) {
+            if (decodedMessage.size() == targetChars){
+                break;
+            } 
+
+            curr = (bit == '0') ? curr->left : curr->right;
+
+            // Leaf node check (ch != 256, or left == nullptr && right == nullptr)
+            if (!curr->left && !curr->right) {
+                decodedMessage += static_cast<char>(curr->ch);
+                curr = root; // Reset to root for the next character
+            }
+        }
+        return decodedMessage;
+    }
 string solveStep9()  { /* s9_bits.txt            */ return ""; }
 string solveStep10() { /* clue4_sealed_box.huff  (in clue4.zip) */ return ""; }
 string solveStep11() { /* clue5_last_lock.huff   (in clue5.zip) */ return ""; }
