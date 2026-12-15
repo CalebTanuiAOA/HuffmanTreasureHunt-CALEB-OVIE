@@ -368,7 +368,7 @@ string solveStep6()  {
     return answerstring;
 
  }
- //Driver: Caleb
+ //Driver: Ovie
 string solveStep7()  { 
       string answerstring;
     struct Node { 
@@ -394,7 +394,7 @@ string solveStep7()  {
     istringstream ss(partsofstep7[0]); 
     string line; 
     priority_queue<Node*, vector<Node*>, CompareNode> minqueue; 
-
+    vector<pair<int,int>> sorter;
     while (getline(ss, line)) { 
         if (line.empty()) { 
             continue; 
@@ -404,10 +404,17 @@ string solveStep7()  {
         int frequency; 
         
         if (linestream >> asciivalchar >> frequency) { 
-            Node* newNode = new Node(static_cast<char>(asciivalchar), frequency,nodecount +1);
-            nodecount++;
-            minqueue.push(newNode); 
+            sorter.push_back({asciivalchar , frequency}); 
         } 
+
+    }
+    sort(sorter.begin(),sorter.end(), [](const auto& a, const auto& b) {
+        return a.first<b.first;
+    });
+    for(int i=0;i<sorter.size();i++){
+        Node* newnode = new Node(sorter[i].first,sorter[i].second, nodecount+1);
+        nodecount++;
+        minqueue.push(newnode);
     } 
         while (minqueue.size() > 1) {
         Node* child1 = minqueue.top();
@@ -456,7 +463,7 @@ string solveStep7()  {
         Node(int c, int val, int id) : ch(c), value(val), id(id), left(nullptr), right(nullptr) {} 
     };
 
-    //Made this function cz these \n things go so annoying.
+    //Made this function cz these \n things got so annoying.
     auto cleanBits = [](const string& raw) -> string {
         string cleaned;
         for (char c : raw) {
